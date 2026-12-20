@@ -108,6 +108,8 @@ async function handle(req: NextRequest) {
   );
   if (!user) return action === "state" ? json({}) : fail("Sign in again", 401);
   const flags = config();
+  const authorized = env.PROVIDER_ACCOUNT_IDS?.split(",").includes(user.id);
+  if (!authorized) flags.ai = flags.image = flags.video = flags.mcp = false;
   if (action === "state") {
     const brands = await rows(
       "select b.*,coalesce(c.expires>now(),false) connected from brands b left join channels c on c.brand=b.id where b.owner=$1 order by b.created",
@@ -132,6 +134,13 @@ async function handle(req: NextRequest) {
     );
     return json({
       email: user.email,
+      accountId: user.id,
+      metrics: brand
+        ? await rows(
+            "select campaign,to_char(day,'YYYY-MM-DD') as day,channel,impressions,clicks,conversions,spend,revenue from metrics where brand=$1 order by day desc",
+            brand.id,
+          )
+        : [],
       brands,
       brand,
       jobs,
@@ -280,6 +289,41 @@ async function handle(req: NextRequest) {
       bid,
       short.parse(b.name),
       long.parse(b.brief),
+    );
+    return json({});
+  }
+  if (action === "metrics") {
+    const campaign = id.parse(b.campaign);
+    if (
+      !(await one(
+        "select id from campaigns where id=$1 and brand=$2",
+        campaign,
+        bid,
+      ))
+    )
+      return fail("Choose a campaign");
+    const count = z.coerce.number().int().min(0).max(2147483647);
+    const amount = z.coerce.number().min(0).max(99999999999);
+    const values = z
+      .object({
+        impressions: count,
+        clicks: count,
+        conversions: count,
+        spend: amount,
+        revenue: amount,
+      })
+      .parse(b);
+    await rows(
+      "insert into metrics values($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict(brand,campaign,day,channel) do update set impressions=excluded.impressions,clicks=excluded.clicks,conversions=excluded.conversions,spend=excluded.spend,revenue=excluded.revenue",
+      bid,
+      campaign,
+      z.iso.date().parse(b.day),
+      short.parse(b.channel).toLowerCase(),
+      values.impressions,
+      values.clicks,
+      values.conversions,
+      values.spend,
+      values.revenue,
     );
     return json({});
   }

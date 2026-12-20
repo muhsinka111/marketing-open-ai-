@@ -741,3 +741,17 @@ article p,
     font-size: 16px;
   }
 }
+.report {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin: 15px 0;
+}
+.report > div {
+  background: #f5f8f3;
+  padding: 15px;
+  border-radius: 12px;
+}
+.report h4 {
+  margin: 6px 0;
+}

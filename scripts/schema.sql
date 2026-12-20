@@ -10,3 +10,10 @@ create index if not exists feed_idx on jobs(brand,created desc);
 create table if not exists oauth(state text primary key,brand uuid references brands on delete cascade,expires timestamptz default now()+interval '10 minutes');
 create table if not exists channels(brand uuid primary key references brands on delete cascade,token text not null,person text not null,expires timestamptz not null);
 create table if not exists subscriptions(id text primary key,owner uuid references accounts on delete cascade,status text,updated bigint);
+create table if not exists metrics(
+ brand uuid not null, campaign uuid not null, day date not null, channel text not null,
+ impressions integer not null, clicks integer not null, conversions integer not null,
+ spend numeric(14,2) not null, revenue numeric(14,2) not null,
+ primary key(brand,campaign,day,channel),
+ foreign key(campaign,brand) references campaigns(id,brand)
+);

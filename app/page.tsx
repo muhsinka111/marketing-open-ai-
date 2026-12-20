@@ -17,7 +17,6 @@ import {
   X,
   ChevronRight,
   ChevronsUpDown,
-  Clock3,
   Inbox,
   Sparkles,
   Check,
@@ -33,12 +32,10 @@ import {
   Globe,
   MessageSquare,
   Video,
-  PenLine,
   Layers,
   ChevronLeft,
-  CircleAlert,
-  CalendarClock,
 } from "lucide-react";
+import { Reports, Tracking } from "./reports";
 import { team } from "../lib/team";
 const icons = [
   Sparkles,
@@ -217,7 +214,7 @@ export default function Page() {
       await refresh(action === "brand" ? result.id : undefined);
       M("");
       if (["brand", "logout", "login", "register"].includes(action)) go(0);
-      if (action === "task" && page !== 1) go(3);
+      if (action === "task" && (page !== 1 || modal)) go(3);
       N(message);
     } catch (e) {
       E((e as Error).message);
@@ -413,7 +410,9 @@ export default function Page() {
           >
             <Avatar i={team.findIndex((t) => t[0] === j.agent)} />
             <div className="min-w-0 flex-1">
-              <b className="block truncate">{j.prompt}</b>
+              <b className="block truncate">
+                {j.kind === "manual" ? j.output : j.prompt}
+              </b>
               <small>
                 {kinds[j.kind as Kind]} · {format(j.due)}
               </small>
@@ -681,6 +680,9 @@ export default function Page() {
                           Add task
                         </button>
                       )}
+                      <button onClick={() => show("Tracking link", c)}>
+                        Tracking link
+                      </button>
                       <button onClick={() => submit("archive", { id: c.id })}>
                         {c.status === "Active" ? "Archive" : "Restore"}
                       </button>
@@ -757,11 +759,17 @@ export default function Page() {
           {page === 6 && (
             <>
               {stats}
+              <Reports
+                key={brand.id}
+                metrics={data.metrics || []}
+                campaigns={campaigns}
+                edit={(s) => show("Campaign results", s)}
+              />
               <section className="panel pad">
                 <h3>Task volume by agent</h3>
                 <p>
-                  Based on the latest {jobs.length} tasks. External traffic and
-                  reach are unavailable.
+                  Based on the latest {jobs.length} tasks. Channel metrics above
+                  are entered manually.
                 </p>
                 {team.map(([a]) => {
                   const count = jobs.filter((j) => j.agent === a).length;
@@ -795,10 +803,18 @@ export default function Page() {
           )}
           {page === 8 && (
             <section className="panel">
+              <article>
+                <b>Provider access</b>
+                <p>
+                  Your administrator can enable AI, media and MCP with this
+                  account ID.
+                </p>
+                <p>{data.accountId}</p>
+              </article>
               {Object.entries({
                 ai: [
                   "Text generation",
-                  "Set AI_MODEL and OpenAI or Anthropic credentials.",
+                  "Set AI_MODEL, provider credentials and account access.",
                 ],
                 linkedin: [
                   "LinkedIn",
@@ -898,6 +914,71 @@ export default function Page() {
               </>
             )}
             {modal === "Add brand" && brandForm()}
+            {modal === "Tracking link" && (
+              <Tracking name={seed.name} site={brand.site} />
+            )}
+            {modal === "Campaign results" && (
+              <form onSubmit={form("metrics", {}, "Results saved")}>
+                <p>
+                  Use one currency across this brand. Saving replaces results
+                  for the same campaign, day and channel.
+                </p>
+                <label>
+                  Campaign
+                  <select name="campaign" defaultValue={seed.campaign}>
+                    {campaigns.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="pair">
+                  <label>
+                    Day
+                    <input
+                      name="day"
+                      type="date"
+                      required
+                      defaultValue={
+                        seed.day || new Date().toISOString().slice(0, 10)
+                      }
+                    />
+                  </label>
+                  <label>
+                    Channel
+                    <input
+                      required
+                      name="channel"
+                      defaultValue={seed.channel}
+                      placeholder="LinkedIn"
+                    />
+                  </label>
+                </div>
+                <div className="pair">
+                  {[
+                    "impressions",
+                    "clicks",
+                    "conversions",
+                    "spend",
+                    "revenue",
+                  ].map((key, i) => (
+                    <label key={key}>
+                      {key[0].toUpperCase() + key.slice(1)}
+                      <input
+                        type="number"
+                        name={key}
+                        required
+                        step={i < 3 ? 1 : 0.01}
+                        min="0"
+                        defaultValue={seed[key] ?? 0}
+                      />
+                    </label>
+                  ))}
+                </div>
+                {save("Save results")}
+              </form>
+            )}
             {modal === "New campaign" && (
               <form onSubmit={form("campaign", {}, "Campaign created")}>
                 <label>

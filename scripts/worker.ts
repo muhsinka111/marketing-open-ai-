@@ -81,7 +81,12 @@ async function inspect(site: string) {
     });
     await page.route("**/*", (r) =>
       r.request().isNavigationRequest() && r.request().url() === target.href
-        ? r.continue()
+        ? r
+            .fetch({ maxRedirects: 0, timeout: 15000 })
+            .then((response) =>
+              response.status() >= 300 ? r.abort() : r.fulfill({ response }),
+            )
+            .catch(() => r.abort())
         : r.abort(),
     );
     const response = await page.goto(target.href, {
@@ -109,9 +114,15 @@ async function inspect(site: string) {
 type Job = Record<string, any>;
 async function run(j: Job) {
   const b = await one(
-    "select name,site,memory,rivals from brands where id=$1",
+    "select owner,name,site,memory,rivals from brands where id=$1",
     j.brand,
   );
+  if (
+    ["ai", "mcp", "video", "image"].includes(j.kind) &&
+    !env.PROVIDER_ACCOUNT_IDS?.split(",").includes(b.owner)
+  )
+    throw new TaskError("Account lacks provider authorization");
+  delete b.owner;
   switch (j.kind) {
     case "reminder":
       return j.prompt;
@@ -134,7 +145,17 @@ async function run(j: Job) {
         "select agent,left(prompt,1500) request,left(output,4500) response from jobs where brand=$1 and state in ('Approved','Complete','Review') and kind in ('ai','manual','audit') order by created desc limit 6",
         j.brand,
       );
-      const context = JSON.stringify({ brand: b, campaign, history });
+      const performance = await rows(
+        "select day,channel,impressions,clicks,conversions,spend,revenue from metrics where brand=$1 and ($2::uuid is null or campaign=$2) order by day desc limit 30",
+        j.brand,
+        j.campaign,
+      );
+      const context = JSON.stringify({
+        brand: b,
+        campaign,
+        history,
+        performance,
+      });
       const draft = await generate(j.agent, context, j.prompt);
       return j.peer
         ? await generate(
