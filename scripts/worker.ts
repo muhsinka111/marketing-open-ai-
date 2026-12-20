@@ -73,6 +73,7 @@ async function inspect(site: string) {
     throw new TaskError("Only approved HTTPS hosts can be analyzed.");
   const browser = await chromium.launch({
     executablePath: env.CHROME_PATH || undefined,
+    proxy: env.HTTPS_PROXY ? { server: env.HTTPS_PROXY } : undefined,
   });
   try {
     const page = await browser.newPage({
