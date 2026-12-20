@@ -1,0 +1,24 @@
+<svg viewBox="0 0 900 950" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#efefd6"/><stop offset=".66" stop-color="#ffca8b"/></linearGradient>
+ <filter id="noise"><feTurbulence baseFrequency=".52" numOctaves="3" stitchTiles="stitch"/></filter>
+ <path id="tree" d="M0 0 Q-26 -9 -9 -114 Q-4 -152 0 -155 Q8 -154 14 -84 Q23 -8 3 0V20H-1Z"/>
+ <pattern id="rows" width="19" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V10" stroke="#fff2a6" stroke-width="4"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H900V950H0Z"/>
+<circle cx="620" cy="476" r="151" fill="#fc693c"/>
+<path fill="#f6a966" d="M0 540Q230 405 465 541T900 466V950H0"/>
+<path fill="#db824d" d="M0 629Q222 611 484 559T900 534V950H0"/>
+<path fill="#a7b578" d="M0 485Q163 486 395 605T900 623V950H0"/>
+<path fill="#547e58" d="M0 708Q255 593 455 621T900 523V950H0"/>
+<path fill="#edba54" d="M0 563Q187 549 545 708L0 870"/>
+<path fill="url(#rows)" d="M0 563Q187 549 545 708L0 870"/>
+<path fill="#244e40" d="M0 829Q259 680 525 658T900 611V950H0"/>
+<g fill="#153c33"><use href="#tree" transform="translate(702 650) scale(.88 1.56)"/><use href="#tree" transform="translate(742 644) scale(.66 1.12)"/><use href="#tree" transform="translate(780 639) scale(.8 1.35)"/><use href="#tree" transform="translate(274 605) scale(.5 .65)"/><use href="#tree" transform="translate(300 611) scale(.45 .9)"/></g>
+<path fill="#789e62" d="M0 659Q463 666 900 928V950H0"/>
+<path fill="#d7db78" d="M316 950Q474 800 900 685V950"/>
+<path fill="#ffefb6" d="M0 809Q295 718 648 781Q300 741 0 900"/>
+<path fill="#133f36" d="M0 720Q332 747 647 950H0M415 950Q681 809 900 810V950"/>
+<g fill="none" stroke="#183c32" stroke-width="3.5" stroke-linecap="round"><path d="M373 430q16 -2 24 10q5 -14 20 -17M411 393q11 -1 17 7q4 -10 14 -11M338 402q9 0 13 6q2 -8 10 -10"/></g>
+<path filter="url(#noise)" opacity=".2" style="mix-blend-mode:multiply" d="M0 0H900V950H0Z"/>
+</svg>
